@@ -20,6 +20,9 @@ to walk to.
 
 ## Run it
 
+Full step-by-step guide for **Windows, macOS and Linux**: [SETUP.md](SETUP.md). Quick version
+(macOS/Linux; needs Python 3.10+):
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -44,6 +47,7 @@ hand-written word list.
 
 | Document | What it covers |
 |---|---|
+| [SETUP.md](SETUP.md) | Installing and running on Windows, macOS and Linux |
 | [EXPLAINED.md](EXPLAINED.md) | The whole project in plain words |
 | [BACKEND.md](BACKEND.md) | Every algorithm, why it was chosen, and the alternatives |
 | [WORKSHEET.md](WORKSHEET.md) | Test questions with real answers, and what we changed because of them |
