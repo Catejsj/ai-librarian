@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block main %}
+<section class="wrap" style="padding-block:24px 8px">
+  <span class="eyebrow">How it works</span>
+  <h1 class="display" style="margin-top:14px;font-size:clamp(2.2rem,4.6vw,3.6rem)">Every part answers a problem <em>readers actually have.</em></h1>
+</section>
+
+<section class="wrap section">
+  <div class="head"><div><span class="eyebrow">Problems and answers</span><h2 class="h2" style="margin-top:10px">What it solves</h2></div></div>
+  <table class="problems">
+    <thead><tr><th>The problem</th><th>What the librarian does</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>"I don't know what I want to read."</td><td>Ask in plain words. It reads the topic, length, era, a book you liked and what to avoid, shows what it understood, and answers with picks and reasons.</td><td>Ask the librarian</td></tr>
+      <tr><td>"I don't know the exact title or spelling."</td><td>Search ranks with BM25 across title, author, subjects and description, matches word beginnings and forgives one typo.</td><td>Search bar</td></tr>
+      <tr><td>"Too many results. Which are good?"</td><td>Results mix how well they match with a quality score: a Bayesian average of Open Library ratings and how many people read the book. Filters for shelf, length, era and availability.</td><td>Catalog</td></tr>
+      <tr><td>"What should I read next?"</td><td>A taste profile from what you open, save and reserve, matched against every book and blended with what similar students borrowed.</td><td>Picked for you</td></tr>
+      <tr><td>"It keeps showing me the same kind of book."</td><td>Diversity re-ranking (MMR) and a row of top books from shelves you haven't explored.</td><td>Something different</td></tr>
+      <tr><td>"Why should I trust a recommendation?"</td><td>Every pick gives its reason, and can show its score: taste, borrowed together and quality.</td><td>Every list</td></tr>
+      <tr><td>"I'm new. It knows nothing about me."</td><td>Pick three books you liked and recommendations appear at once.</td><td>First visit</td></tr>
+      <tr><td>"Is it in? Can I read it today?"</td><td>Copies in the library, reservations for students, and a link when the Internet Archive lends or offers it free.</td><td>Book page</td></tr>
+      <tr><td>"It's hard to read."</td><td>Every text colour is measured against its background (WCAG AA or better), plus dark mode, keyboard use and reduced motion.</td><td>Everywhere</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap section">
+  <div class="head"><div><span class="eyebrow">The recommendation pipeline</span><h2 class="h2" style="margin-top:10px">From a question to five good books</h2></div></div>
+  <div class="pipeline">
+    <div class="reveal"><i class="ph ph-books"></i><b>Real catalog</b><p>{{ book_count }} books on {{ shelves|length }} shelves from Open Library: subjects, descriptions, ratings, readers.</p></div>
+    <div class="reveal" style="--i:1"><i class="ph ph-text-aa"></i><b>Understand</b><p>Questions are parsed for topic, length, era, "like X" and "not Y". Everyday words map to catalog subjects.</p></div>
+    <div class="reveal" style="--i:2"><i class="ph ph-graph"></i><b>Find candidates</b><p>BM25 search, TF-IDF similarity between books, and co-borrowing between students.</p></div>
+    <div class="reveal" style="--i:3"><i class="ph ph-scales"></i><b>Score</b><p>Your taste, what similar students borrowed, and quality, in weights tuned on held-out data. Then MMR spreads the list out.</p></div>
+    <div class="reveal" style="--i:4"><i class="ph ph-chat-text"></i><b>Explain</b><p>Each pick's reason is written from its own data, so the librarian never invents a fact.</p></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="cards2">
+    <div class="panel">
+      <span class="eyebrow">Does it work?</span>
+      <h2 class="h2" style="margin:10px 0 6px">Tested on {{ metrics.students }} held-out loans</h2>
+      <p style="color:var(--muted);margin:0 0 22px">For each student, the last book they borrowed is hidden. Each method suggests {{ metrics.k }} books; this is how often the hidden book is among them.</p>
+      {% set hr = metrics.hit_rate %}{% set top = [hr.popular, hr.content, hr.together, hr.hybrid]|max %}
+      <div class="evalbars">
+        {% for key, name in [('popular','Most popular'),('together','Borrowed together'),('content','Similar content'),('hybrid','Hybrid (what the app uses)')] %}
+        <div class="{{ 'best' if key == 'hybrid' }}"><span>{{ name }}</span><span class="bar"><i style="--v: {{ (hr[key] / top) if top else 0 }}"></i></span><span>{{ '%.1f'|format(hr[key] * 100) }}%</span></div>
+        {% endfor %}
+      </div>
+      <table class="contrast" style="width:100%;border-collapse:collapse;margin-top:22px">
+        <tr><td style="color:var(--muted)">Method</td><td style="color:var(--muted)">Found it</td><td style="color:var(--muted)">Library covered</td><td style="color:var(--muted)">List variety</td></tr>
+        {% for key, name in [('popular','Most popular'),('together','Borrowed together'),('content','Similar content'),('hybrid','Hybrid')] %}{% set r = metrics.methods[key] %}
+        <tr{% if key == 'hybrid' %} style="color:var(--ai);font-weight:500"{% endif %}><td>{{ name }}</td><td class="mono">{{ '%.1f'|format(r.hit * 100) }}%</td><td class="mono">{{ '%.0f'|format(r.coverage * 100) }}%</td><td class="mono">{{ '%.2f'|format(r.diversity) }}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="fine" style="margin-top:16px">"Most popular" gives everyone the same few books ({{ '%.0f'|format(metrics.methods.popular.coverage * 100) }}% of the library). The hybrid's weights were tuned on a separate validation split (taste {{ metrics.weights.taste }}, borrowed together {{ metrics.weights.together }}, quality {{ metrics.weights.quality }}, variety {{ metrics.weights.lam }}), then tested here on loans it never saw.</p>
+      <p class="fine">Honest note: the borrowing history comes from {{ students }} simulated students ({{ loans }} loans) over the real books, because a school demo has no real loan records. These numbers show the methods working and how they compare, not real-world accuracy. The simulated students choose books by theme, which gives "content" an edge on hit rate; the hybrid is kept because it also learns from borrowing patterns and spreads picks across more of the catalog.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">Colour, chosen on purpose</span>
+      <h2 class="h2" style="margin:10px 0 18px">60 / 30 / 10, plus one voice</h2>
+      <div class="swatches">
+        <div style="background:#F4EEE6;color:#2B2A28">Ivory<br>60% field</div>
+        <div style="background:#2B2A28;color:#F4EEE6">Ink<br>30% text</div>
+        <div style="background:#B9531E;color:#FFF8F0">Amber<br>10% action</div>
+        <div style="background:#F0A766;color:#2B2A28">Apricot<br>dark mode</div>
+        <div style="background:#2E5E63;color:#F4EEE6">Teal<br>AI reasons</div>
+      </div>
+      <p style="color:var(--muted);font-size:.9rem;margin:18px 0 10px">The warm colours sit next to each other on the colour wheel (analogous), like paper and wood. Teal sits opposite amber (complementary), so the librarian's reasoning is told apart from the library's buttons at a glance.</p>
+      <table class="contrast" style="width:100%;border-collapse:collapse">
+        <tr><td>Ink on ivory</td><td class="mono">12.4 : 1</td><td>AAA</td></tr>
+        <tr><td>Muted text on ivory</td><td class="mono">5.0 : 1</td><td>AA</td></tr>
+        <tr><td>Links (deep amber)</td><td class="mono">5.6 : 1</td><td>AA</td></tr>
+        <tr><td>Button text on amber</td><td class="mono">4.6 : 1</td><td>AA</td></tr>
+        <tr><td>Teal reasons on ivory</td><td class="mono">6.3 : 1</td><td>AA</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover_img %}
+{% block title %}Discover{% endblock %}
+{% block main %}
+<section class="hero">
+  {% with cols=8 %}{% include "_wall.html" %}{% endwith %}
+  <div class="wrap">
+    <span class="eyebrow reveal"><i class="ph ph-sparkle"></i> Your AI librarian</span>
+    <h1 class="display reveal" style="--i:1">What are you in the mood <em>to read?</em></h1>
+    <p class="lede reveal" style="--i:2">Search {{ book_count }} real books, or ask in plain words and get picks with a reason for each.</p>
+    <div class="hero-search reveal" style="--i:3">
+      {% with q='', mode='search' %}{% include "_search.html" %}{% endwith %}
+      <div class="chips" aria-label="Try asking">
+        <button class="chip" type="button" data-ask="a short book about the universe for beginners"><i class="ph ph-sparkle"></i>A short book about the universe</button>
+        <button class="chip" type="button" data-ask="something like 1984 but not too long"><i class="ph ph-sparkle"></i>Like 1984, but shorter</button>
+        <button class="chip" type="button" data-ask="a classic mystery with a detective"><i class="ph ph-sparkle"></i>A classic detective story</button>
+        <button class="chip" type="button" data-ask="how money and investing really work"><i class="ph ph-sparkle"></i>How money works</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="for-you" data-recs data-personal="{{ 'yes' if has_taste else 'no' }}">
+  <div class="head">
+    <div>
+      <span class="eyebrow">Picked for you</span>
+      <h2 class="h2" style="margin-top:10px" data-recs-title>{% if has_taste %}Based on what you've been reading{% else %}Start with three books you liked{% endif %}</h2>
+      <p data-recs-sub>{% if has_taste %}Each pick says why. Open one to see how it was scored.{% else %}No history yet, so tell the librarian your taste. Pick any three, it learns the rest as you browse.{% endif %}</p>
+    </div>
+    <button class="btn btn-ghost" type="button" data-reset {% if not has_taste %}hidden{% endif %}><i class="ph ph-arrow-counter-clockwise"></i> Start over</button>
+  </div>
+  <div data-recs-body>
+    <div class="row wide">{% for _ in range(7) %}<div class="skeleton"></div>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="wrap section" data-because hidden>
+  <div class="head"><div><span class="eyebrow">Because you opened</span><h2 class="h2" style="margin-top:10px" data-because-title></h2><p>Close in theme, and borrowed by the same students.</p></div></div>
+  <div class="row wide" data-because-row></div>
+</section>
+
+<section class="wrap section" data-different hidden>
+  <div class="head"><div><span class="eyebrow">Something different</span><h2 class="h2" style="margin-top:10px">Outside your usual shelves</h2><p>Recommenders can trap you in one genre. These are the best-rated books from shelves you haven't touched yet.</p></div></div>
+  <div class="row wide" data-different-row></div>
+</section>
+
+<section class="wrap section">
+  <div class="head"><div><span class="eyebrow">Browse the shelves</span><h2 class="h2" style="margin-top:10px">{{ shelves|length }} shelves, real books</h2></div><a class="link" href="{{ url_for('search') }}">Whole catalog <i class="ph ph-arrow-right"></i></a></div>
+  <div class="shelves">
+    {% for s, books in by_shelf.items() %}
+    <a class="shelf reveal" style="--i:{{ loop.index0 % 4 }}" href="{{ url_for('search', shelf=s) }}">
+      <div class="fan">{% for b in books %}{{ cover_img(b) }}{% endfor %}</div>
+      <b>{{ s }}</b><span>{{ books[0].title }} and more</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

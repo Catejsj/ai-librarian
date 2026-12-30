@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block header %}
+<header class="wrap top">
+  <span class="brand"><b>Amber <i>Stacks</i></b><small>AI Librarian</small></span>
+  <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark"><i class="ph ph-moon"></i></button>
+</header>
+{% endblock %}
+{% block main %}
+<section class="wrap login">
+  {% with cols=4 %}{% include "_wall.html" %}{% endwith %}
+  <div class="login-copy reveal">
+    <span class="eyebrow">A librarian who has read the whole catalog</span>
+    <h1 class="display" style="margin-top:18px">Tell it what you're in the mood for. <em>It finds the book.</em></h1>
+    <p class="lede">Ask in your own words, get picks with the reason for each one, and a list that learns what you like.</p>
+    <div class="facts-strip">
+      <div><b>{{ book_count }}</b><span>real books</span></div>
+      <div><b>{{ shelves|length }}</b><span>shelves</span></div>
+      <div><b>1</b><span>question is enough</span></div>
+    </div>
+  </div>
+  <div class="door-tray reveal" style="--i:2">
+    <div class="door">
+      <h2>Student sign in</h2>
+      <p>Your picks follow you, and you can reserve books.</p>
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="field"><span>Student ID</span><input name="student_id" value="{{ student_id }}" placeholder="e.g. 2024-0137" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input name="password" type="password" placeholder="Any password works in this demo" autocomplete="current-password" required></label>
+        <button class="btn btn-primary btn-block" type="submit">Sign in <span class="btn-arrow"><i class="ph ph-arrow-right"></i></span></button>
+      </form>
+      <div class="or">or</div>
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="as" value="guest">
+        <button class="btn btn-ghost btn-block" type="submit">Continue as guest</button>
+      </form>
+      <p class="fine">Guests get recommendations too. Reserving needs a student account.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block footer %}{% endblock %}

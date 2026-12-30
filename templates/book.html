@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block main %}
+<section class="book-hero">
+  <div class="ambient" style="background-image:url('{{ big }}')"></div>
+  <div class="wrap">
+    <a class="back" href="{{ url_for('search') }}" data-back><i class="ph ph-arrow-left"></i> Back</a>
+    <div class="book">
+      <div class="book3d" data-tilt>
+        <div class="obj"><div class="spine"></div><div class="face" style="view-transition-name: cover-{{ b.id }}"><img src="{{ big }}" alt="Cover of {{ b.title }}" data-fallback="{{ b.title }}|{{ b.author }}"></div><div class="pages"></div></div>
+      </div>
+      <div class="reveal">
+        <a class="eyebrow" href="{{ url_for('search', shelf=b.shelf) }}">{{ b.shelf }}</a>
+        <h1>{{ b.title }}</h1>
+        <div class="by">{{ b.author }}{% if b.year %}, first published {{ b.year }}{% endif %}</div>
+        {% if b.subjects %}<div class="subjects">{% for s in b.subjects[:8] %}<a href="{{ url_for('search', q=s) }}">{{ s }}</a>{% endfor %}</div>{% endif %}
+        <p class="about">{{ b.description or "Open Library has no description for this book yet. The subjects above say what it covers." }}</p>
+        <dl class="stats">
+          {% if b.ratings %}<div><dt>Rating</dt><dd>{{ '%.1f'|format(b.rating) }} <span style="color:var(--muted);font-weight:400">({{ '{:,}'.format(b.ratings) }})</span></dd></div>{% endif %}
+          <div><dt>Readers</dt><dd>{{ '{:,}'.format(b.readers) }}</dd></div>
+          {% if b.pages %}<div><dt>Pages</dt><dd>{{ b.pages }}</dd></div>{% endif %}
+          <div><dt>In the library</dt><dd>{{ free }} of {{ total }}</dd></div>
+          <div><dt>Teaches</dt><dd>{{ style }}</dd></div>
+        </dl>
+        <div class="findit" aria-label="Where to find it">
+          <div class="call"><span>Call number</span><strong>{{ where.call }}</strong></div>
+          <ol class="path">
+            <li><span>Floor</span>{{ where.floor }}</li>
+            <li><span>Aisle</span>{{ where.aisle }}</li>
+            <li><span>Bay</span>{{ where.bay }} of 8</li>
+            <li><span>Shelf</span>{{ where.row }} from the top</li>
+          </ol>
+          <div class="bays" aria-hidden="true">{% for n in range(1, 9) %}<i{% if n == where.bay %} class="on"{% endif %}></i>{% endfor %}</div>
+          <small>Demo floor plan. Bays run A to Z by the author's surname.</small>
+        </div>
+        <div class="actions">
+          {% if reserved %}
+            <span class="status"><i class="ph-fill ph-check-circle"></i> On your shelf</span>
+          {% elif role == 'student' %}
+            <form method="post" action="{{ url_for('reserve', book_id=b.id) }}"><button class="btn btn-primary" type="submit">{% if free > 0 %}Reserve{% else %}Join the waiting list{% endif %} <span class="btn-arrow"><i class="ph ph-bookmark-simple"></i></span></button></form>
+          {% else %}
+            <a class="btn btn-primary" href="{{ url_for('login', next=request.path) }}">Sign in to reserve <span class="btn-arrow"><i class="ph ph-arrow-right"></i></span></a>
+          {% endif %}
+          <button class="btn btn-ghost" type="button" data-save data-id="{{ b.id }}" aria-pressed="{{ 'true' if saved else 'false' }}"><i class="ph ph-heart"></i> <span>{{ 'Saved' if saved else 'Save' }}</span></button>
+          <button class="btn btn-ghost" type="button" data-dislike data-id="{{ b.id }}" title="Show me fewer books like this"><i class="ph ph-thumbs-down"></i> Not for me</button>
+          {% if online %}<a class="btn btn-ghost" href="{{ online.url }}" target="_blank" rel="noopener"><i class="ph ph-book-open"></i> {{ online.label }}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap section" style="padding-top:12px">
+  <div class="head"><div><span class="eyebrow">If you like this</span><h2 class="h2" style="margin-top:10px">Close in theme</h2><p>Matched on subjects and description, then spread out so it isn't one kind of book.</p></div></div>
+  <div class="row wide" data-similar>{% for _ in range(6) %}<div class="skeleton"></div>{% endfor %}</div>
+</section>
+<section class="wrap section" style="padding-top:12px" data-also-wrap>
+  <div class="head"><div><span class="eyebrow">Borrowed together</span><h2 class="h2" style="margin-top:10px">Students who borrowed this also borrowed</h2><p class="sim-note">From the simulated borrowing history of {{ 260 }} demo students.</p></div></div>
+  <div class="row wide" data-also></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.BOOK_ID = {{ b.id|tojson }};</script><script src="{{ url_for('static', filename='js/book.js') }}"></script>{% endblock %}

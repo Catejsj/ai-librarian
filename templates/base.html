@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Amber Stacks{% endblock %} | AI Librarian</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://covers.openlibrary.org">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  {% block header %}
+  <header class="wrap top">
+    <a class="brand" href="{{ url_for('home') }}"><b>Amber <i>Stacks</i></b><small>AI Librarian</small></a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Discover</a>
+      <a class="hide-sm" href="{{ url_for('search') }}" {% if request.endpoint == 'search' %}aria-current="page"{% endif %}>Catalog</a>
+      <a class="hide-sm" href="{{ url_for('how') }}" {% if request.endpoint == 'how' %}aria-current="page"{% endif %}>How it works</a>
+      {% if role == 'student' %}<a href="{{ url_for('shelf') }}" {% if request.endpoint == 'shelf' %}aria-current="page"{% endif %}>My shelf</a>{% endif %}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark"><i class="ph ph-moon"></i></button>
+      <span class="who">
+        <span>{% if role == 'student' %}<span class="mono">{{ student_id }}</span>{% else %}Guest{% endif %}</span>
+        <a href="{{ url_for('logout') }}">{% if role == 'student' %}Sign out{% else %}Sign in{% endif %}</a>
+      </span>
+    </nav>
+  </header>
+  {% endblock %}
+
+  <main>{% block main %}{% endblock %}</main>
+
+  {% block footer %}
+  <footer class="foot">
+    <div class="wrap">
+      <span>Book data and covers: <a class="link" href="https://openlibrary.org" rel="noopener">Open Library</a>, part of the Internet Archive.</span>
+      <span>Library copies and borrowing history are a demo.</span>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <div class="toasts" aria-live="polite">
+    {% for msg in get_flashed_messages() %}
+    <div class="toast" role="status"><span class="ok"><i class="ph ph-check"></i></span><span>{{ msg }}</span><button type="button" aria-label="Dismiss" data-dismiss><i class="ph ph-x"></i></button></div>
+    {% endfor %}
+  </div>
+  <script>window.BOOK_URL = "{{ url_for('book', book_id='X') }}".slice(0, -1);</script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+{# One bar, two jobs: Search finds books as you type; Ask puts a plain question to the librarian. #}
+<form class="tray" action="{{ url_for('search') }}" method="get" role="search" data-search>
+  <div class="modes" role="group" aria-label="Search mode">
+    <button type="button" class="mode" data-mode="search" aria-pressed="{{ 'false' if mode == 'ask' else 'true' }}"><i class="ph ph-magnifying-glass"></i> Search the catalog</button>
+    <button type="button" class="mode" data-mode="ask" aria-pressed="{{ 'true' if mode == 'ask' else 'false' }}"><i class="ph ph-sparkle"></i> Ask the librarian</button>
+  </div>
+  <input type="hidden" name="mode" value="{{ mode or 'search' }}">
+  <div class="core">
+    <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+    <label class="sr-only" for="q">Search books or ask a question</label>
+    <input id="q" name="q" value="{{ q or '' }}" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="instant">
+    <kbd title="Press / to search">/</kbd>
+    <button class="btn btn-primary" type="submit"><span class="label">Go</span><span class="btn-arrow"><i class="ph ph-arrow-right"></i></span></button>
+  </div>
+  <div class="instant" id="instant" role="listbox" aria-label="Quick results"></div>
+</form>

@@ -1,0 +1,9 @@
+{# A slow wall of real covers. Each column holds its books twice so the drift loops without a seam. #}
+<div class="wall" aria-hidden="true">
+  {% for c in range(cols) %}
+  {% set col = wall[c::cols] %}
+  <div class="wall-col" style="animation-delay: -{{ (c * 13) % 60 }}s">
+    {% for rep in range(2) %}{% for b in col %}<div class="cover"><img src="{{ b.cover }}" alt="" decoding="async"></div>{% endfor %}{% endfor %}
+  </div>
+  {% endfor %}
+</div>

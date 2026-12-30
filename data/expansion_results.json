@@ -1,0 +1,22 @@
+{
+ "none": {
+  "precision": 0.492,
+  "empty": 0,
+  "ms": 4
+ },
+ "lexicon": {
+  "precision": 0.658,
+  "empty": 0,
+  "ms": 6
+ },
+ "embed": {
+  "precision": 0.642,
+  "empty": 0,
+  "ms": 247
+ },
+ "both": {
+  "precision": 0.7,
+  "empty": 0,
+  "ms": 63
+ }
+}

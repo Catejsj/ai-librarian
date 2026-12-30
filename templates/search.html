@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ q or shelf or 'Catalog' }}{% endblock %}
+{% block main %}
+<section class="wrap" style="padding-top:8px">
+  {% include "_search.html" %}
+  <div id="answer" aria-live="polite"></div>
+</section>
+<section class="wrap results">
+  <button class="btn btn-ghost filters-btn" type="button" aria-expanded="false" aria-controls="filters"><i class="ph ph-sliders-horizontal"></i> Filters</button>
+  <aside class="filters" id="filters" aria-label="Filters">
+    <div class="fgroup"><h3>Shelf</h3>
+      <div id="f-shelves">{% for s in shelves %}<div class="check"><label><input type="checkbox" value="{{ s }}" {% if s == shelf %}checked{% endif %}> {{ s }}</label><small data-count="{{ s }}"></small></div>{% endfor %}</div>
+    </div>
+    <div class="fgroup"><h3>Length</h3>
+      <div class="seg" id="f-length" role="group" aria-label="Length"><button type="button" data-v="" aria-pressed="true">Any</button><button type="button" data-v="short" aria-pressed="false">Under 300</button><button type="button" data-v="long" aria-pressed="false">300+</button></div>
+    </div>
+    <div class="fgroup"><h3>Written</h3>
+      <div class="seg" id="f-era" role="group" aria-label="When written"><button type="button" data-v="" aria-pressed="true">Any</button><button type="button" data-v="classic" aria-pressed="false">Before 1960</button><button type="button" data-v="recent" aria-pressed="false">1995 on</button></div>
+    </div>
+    <div class="fgroup">
+      <div class="check"><label><input type="checkbox" id="f-available"> In the library now</label></div>
+      <div class="check"><label><input type="checkbox" id="f-rated"> Rated 4 or higher</label></div>
+    </div>
+  </aside>
+  <div>
+    <div class="rtop"><span id="count" aria-live="polite"></span>
+      <label>Sort <select id="sort"><option value="best">Best match</option><option value="rating">Highest rated</option><option value="readers">Most read</option><option value="new">Newest</option><option value="short">Shortest</option></select></label>
+    </div>
+    <div id="results" class="grid"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/results.js') }}"></script>{% endblock %}

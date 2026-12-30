@@ -1,0 +1,11 @@
+{% macro cover_img(b, cls="", eager=false) -%}
+<div class="cover {{ cls }}" style="view-transition-name: none">
+  <img src="{{ b.cover }}" alt="" {% if not eager %}loading="lazy"{% endif %} decoding="async" data-fallback="{{ b.title }}|{{ b.author }}">
+</div>
+{%- endmacro %}
+{% macro bcard(b) -%}
+<a class="bcard" href="{{ url_for('book', book_id=b.id) }}" data-id="{{ b.id }}">
+  {{ cover_img(b) }}
+  <div><b>{{ b.title }}</b><div class="by">{{ b.author }}</div></div>
+</a>
+{%- endmacro %}

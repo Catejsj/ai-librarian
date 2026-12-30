@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 760" width="1160" height="760" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b5f55"/>
+    </marker>
+    <style>
+      .title { font-size: 24px; font-weight: 700; fill: #2b2622; }
+      .band  { font-size: 17px; font-weight: 700; fill: #2b2622; }
+      .bandsub { font-size: 14px; fill: #6b5f55; }
+      .h     { font-size: 15px; font-weight: 700; fill: #2b2622; }
+      .t     { font-size: 13px; fill: #4a423b; }
+      .file  { font-size: 13px; font-family: 'JetBrains Mono', Consolas, monospace; fill: #8a4b12; }
+      .box   { fill: #ffffff; stroke: #b9aa98; stroke-width: 1.5; }
+      .line  { stroke: #6b5f55; stroke-width: 2; fill: none; }
+      .lbl   { font-size: 12px; fill: #6b5f55; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="760" fill="#faf7f2"/>
+  <text x="40" y="44" class="title">How the AI Librarian is built</text>
+
+  <!-- ============ BAND 1: prepared once ============ -->
+  <rect x="24" y="64" width="1112" height="160" rx="14" fill="#fbecd5" stroke="#e5c48f"/>
+  <text x="44" y="92" class="band">1. Prepared once</text>
+  <text x="200" y="92" class="bandsub">when the books change (about 2 minutes)</text>
+
+  <rect x="44" y="110" width="190" height="96" rx="10" class="box"/>
+  <text x="139" y="140" text-anchor="middle" class="h">Open Library</text>
+  <text x="139" y="162" text-anchor="middle" class="t">free online database</text>
+  <text x="139" y="180" text-anchor="middle" class="t">of real books</text>
+
+  <rect x="264" y="110" width="190" height="96" rx="10" class="box"/>
+  <text x="359" y="140" text-anchor="middle" class="h">Clean the books</text>
+  <text x="359" y="162" text-anchor="middle" class="t">pick a home shelf</text>
+  <text x="359" y="182" text-anchor="middle" class="file">fetch_catalog.py</text>
+
+  <rect x="484" y="110" width="190" height="96" rx="10" class="box"/>
+  <text x="579" y="140" text-anchor="middle" class="h">511 books</text>
+  <text x="579" y="162" text-anchor="middle" class="t">titles, subjects, pages,</text>
+  <text x="579" y="180" text-anchor="middle" class="t">ratings, descriptions</text>
+  <text x="579" y="198" text-anchor="middle" class="file">books.json</text>
+
+  <rect x="704" y="110" width="190" height="96" rx="10" class="box"/>
+  <text x="799" y="140" text-anchor="middle" class="h">EmbeddingGemma</text>
+  <text x="799" y="162" text-anchor="middle" class="t">turns each word into</text>
+  <text x="799" y="180" text-anchor="middle" class="t">256 numbers (in Ollama)</text>
+  <text x="799" y="198" text-anchor="middle" class="file">embed_words.py</text>
+
+  <rect x="924" y="110" width="190" height="96" rx="10" class="box"/>
+  <text x="1019" y="140" text-anchor="middle" class="h">Word map</text>
+  <text x="1019" y="162" text-anchor="middle" class="t">4,930 words and</text>
+  <text x="1019" y="180" text-anchor="middle" class="t">their numbers</text>
+  <text x="1019" y="198" text-anchor="middle" class="file">word_vectors.json</text>
+
+  <line x1="234" y1="158" x2="262" y2="158" class="line" marker-end="url(#arrow)"/>
+  <line x1="454" y1="158" x2="482" y2="158" class="line" marker-end="url(#arrow)"/>
+  <line x1="674" y1="158" x2="702" y2="158" class="line" marker-end="url(#arrow)"/>
+  <line x1="894" y1="158" x2="922" y2="158" class="line" marker-end="url(#arrow)"/>
+
+  <!-- arrows down into the brain -->
+  <line x1="579" y1="206" x2="579" y2="262" class="line" marker-end="url(#arrow)"/>
+  <line x1="1019" y1="206" x2="1019" y2="262" class="line" marker-end="url(#arrow)"/>
+
+  <!-- ============ BAND 2: the brain ============ -->
+  <rect x="24" y="264" width="1112" height="236" rx="14" fill="#dff0ee" stroke="#9fcfc8"/>
+  <text x="44" y="292" class="band">2. The brain</text>
+  <text x="168" y="292" class="bandsub">one Python file, <tspan class="file">recsys.py</tspan>. The slow parts are saved in <tspan class="file">model.json</tspan>, so the app starts in 0.6 s</text>
+
+  <!-- 6 tiles, 3 x 2 -->
+  <rect x="44" y="308" width="344" height="84" rx="10" class="box"/>
+  <text x="62" y="336" class="h">Search</text>
+  <text x="62" y="358" class="t">Matches your words to each book.</text>
+  <text x="62" y="378" class="t">Title words and rare words count more. (BM25F)</text>
+
+  <rect x="408" y="308" width="344" height="84" rx="10" class="box"/>
+  <text x="426" y="336" class="h">Similar words</text>
+  <text x="426" y="358" class="t">"spooky" also searches haunted, paranormal.</text>
+  <text x="426" y="378" class="t">(EmbeddingGemma word map + our word list)</text>
+
+  <rect x="772" y="308" width="344" height="84" rx="10" class="box"/>
+  <text x="790" y="336" class="h">Similar books</text>
+  <text x="790" y="358" class="t">Books that share rare, telling words.</text>
+  <text x="790" y="378" class="t">40 closest saved for every book. (TF-IDF + kNN)</text>
+
+  <rect x="44" y="402" width="344" height="84" rx="10" class="box"/>
+  <text x="62" y="430" class="h">Borrowed together</text>
+  <text x="62" y="452" class="t">Books the same students borrow.</text>
+  <text x="62" y="472" class="t">(collaborative filtering, simulated loans)</text>
+
+  <rect x="408" y="402" width="344" height="84" rx="10" class="box"/>
+  <text x="426" y="430" class="h">Book quality</text>
+  <text x="426" y="452" class="t">A fair score from ratings and readers.</text>
+  <text x="426" y="472" class="t">Few votes count less. (Bayesian average)</text>
+
+  <rect x="772" y="402" width="344" height="84" rx="10" class="box"/>
+  <text x="790" y="430" class="h">Your taste</text>
+  <text x="790" y="452" class="t">Built from what you open, save, reserve;</text>
+  <text x="790" y="472" class="t">old actions fade. (taste profile)</text>
+
+  <!-- ============ BAND 3: every request ============ -->
+  <rect x="24" y="540" width="1112" height="196" rx="14" fill="#e9ecf5" stroke="#b7bfd8"/>
+  <text x="44" y="568" class="band">3. Every time you use the site</text>
+  <text x="300" y="568" class="bandsub">each answer takes 1 to 60 ms</text>
+
+  <rect x="44" y="586" width="250" height="110" rx="10" class="box"/>
+  <text x="169" y="618" text-anchor="middle" class="h">You, in the browser</text>
+  <text x="169" y="642" text-anchor="middle" class="t">type, ask, open, save</text>
+  <text x="169" y="662" text-anchor="middle" class="t">Your last 40 actions are</text>
+  <text x="169" y="680" text-anchor="middle" class="t">kept in a cookie</text>
+
+  <rect x="384" y="586" width="250" height="110" rx="10" class="box"/>
+  <text x="509" y="618" text-anchor="middle" class="h">Web server</text>
+  <text x="509" y="642" text-anchor="middle" class="t">passes your question</text>
+  <text x="509" y="662" text-anchor="middle" class="t">and history to the brain</text>
+  <text x="509" y="682" text-anchor="middle" class="file">app.py (Flask)</text>
+
+  <rect x="724" y="586" width="392" height="110" rx="10" class="box"/>
+  <text x="742" y="614" class="h">What you get back</text>
+  <text x="742" y="638" class="t">• Search results while you type   • Ask the librarian</text>
+  <text x="742" y="660" class="t">• Picked for you   • Similar books</text>
+  <text x="742" y="682" class="t">• A reason for every pick   • Where to find it on the shelf</text>
+
+  <!-- browser <-> server -->
+  <line x1="296" y1="626" x2="382" y2="626" class="line" marker-end="url(#arrow)"/>
+  <text x="339" y="618" text-anchor="middle" class="lbl">question</text>
+  <line x1="382" y1="660" x2="296" y2="660" class="line" marker-end="url(#arrow)"/>
+  <text x="339" y="678" text-anchor="middle" class="lbl">answer</text>
+
+  <!-- server <-> brain -->
+  <line x1="489" y1="584" x2="489" y2="502" class="line" marker-end="url(#arrow)"/>
+  <line x1="529" y1="502" x2="529" y2="584" class="line" marker-end="url(#arrow)"/>
+  <text x="482" y="528" text-anchor="end" class="lbl">asks</text>
+  <text x="537" y="528" class="lbl">ranked books</text>
+
+  <!-- server -> what you get -->
+  <line x1="634" y1="641" x2="722" y2="641" class="line" marker-end="url(#arrow)"/>
+</svg>

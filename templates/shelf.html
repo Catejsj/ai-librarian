@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover_img, bcard %}
+{% block title %}My shelf{% endblock %}
+{% block main %}
+<section class="wrap" style="padding-block:24px 80px">
+  <span class="eyebrow">Student <span class="mono">{{ student_id }}</span></span>
+  <h1 class="display" style="margin-top:14px;font-size:clamp(2rem,4vw,3rem)">My shelf</h1>
+  {% if items %}
+  <p class="lede" style="margin-top:10px">{{ items|length }} reserved. Each one waits at the front desk for 14 days.</p>
+  <div class="loans">
+    {% for it in items %}
+    <div class="loan reveal" style="--i:{{ loop.index0 }}">
+      <a href="{{ url_for('book', book_id=it.book.id) }}">{{ cover_img(it.book) }}</a>
+      <div><a href="{{ url_for('book', book_id=it.book.id) }}"><b>{{ it.book.title }}</b></a><div class="by">{{ it.book.author }}</div></div>
+      <div class="due">Pick up by {{ it.due.strftime('%d %b') }}<small>{{ (it.due - today).days }} days left</small></div>
+      <form method="post" action="{{ url_for('give_back', book_id=it.book.id) }}"><button class="btn btn-ghost" type="submit">Cancel</button></form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty" style="text-align:left;padding-top:32px"><b>Nothing reserved yet.</b>Reserve a book from its page and it appears here.</div>
+  {% endif %}
+  {% if saved %}
+  <div class="head" style="margin-top:56px"><div><span class="eyebrow">Saved for later</span><h2 class="h2" style="margin-top:10px">{{ saved|length }} saved</h2></div></div>
+  <div class="row wide">{% for b in saved %}{{ bcard(b) }}{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}
