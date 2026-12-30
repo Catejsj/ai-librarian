@@ -190,7 +190,7 @@ class WordSpace:
     """
 
     def __init__(self, path: Path):
-        data = json.loads(path.read_text()) if path.exists() else {"words": {}, "dims": 256, "model": "embeddinggemma"}
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"words": {}, "dims": 256, "model": "embeddinggemma"}
         self.model, self.dims = data["model"], data["dims"]
         raw: dict[str, list[float]] = data["words"]
         # Hubness fix: single-word vectors all share one common direction, so even unrelated words
@@ -242,14 +242,14 @@ class Library:
         self.ids = [b["id"] for b in books]
         self._index()
         key = hashlib.sha1(json.dumps([b["id"] for b in books]).encode()).hexdigest()[:12]
-        cached = json.loads(cache.read_text()) if cache and cache.exists() else {}
+        cached = json.loads(cache.read_text(encoding="utf-8")) if cache and cache.exists() else {}
         if cached.get("key") == key:
             self.neighbors, self.loans = cached["neighbors"], cached["loans"]
         else:
             self.neighbors = {i: self._content_neighbors(i, 40) for i in self.ids}
             self.loans = self._simulate_loans(students)
             if cache:
-                cache.write_text(json.dumps({"key": key, "neighbors": self.neighbors, "loans": self.loans}))
+                cache.write_text(json.dumps({"key": key, "neighbors": self.neighbors, "loans": self.loans}), encoding="utf-8")
         self._fit_cf(self.loans)
         fresh = cached.get("key") == key
         self.w = cached.get("weights") if fresh else None
@@ -790,9 +790,9 @@ class Library:
                         "hit_rate": {n: r["hit"] for n, r in res.items()}, "ndcg": {n: r["ndcg"] for n, r in res.items()},
                         "coverage": res["hybrid"]["coverage"], "diversity": res["hybrid"]["diversity"]}
         if self._cache:
-            data = json.loads(self._cache.read_text())
+            data = json.loads(self._cache.read_text(encoding="utf-8"))
             data.update(weights=best, metrics=self.metrics)
-            self._cache.write_text(json.dumps(data))
+            self._cache.write_text(json.dumps(data), encoding="utf-8")
         return self.metrics
 
     def _diversity(self, lists: list) -> float:

@@ -54,7 +54,7 @@ def catalog_words(books: list[dict]) -> list[str]:
 
 
 def main():
-    books = json.loads((ROOT / "data" / "books.json").read_text())
+    books = json.loads((ROOT / "data" / "books.json").read_text(encoding="utf-8"))
     vocab = catalog_words(books)
     print(f"{len(vocab)} catalog words", flush=True)
     out = {}
@@ -64,7 +64,7 @@ def main():
             out[w] = shrink(v)
         print(f"  {min(n + 256, len(vocab))}/{len(vocab)}", flush=True)
     path = ROOT / "data" / "word_vectors.json"
-    path.write_text(json.dumps({"model": MODEL, "dims": DIMS, "words": out}, separators=(",", ":")))
+    path.write_text(json.dumps({"model": MODEL, "dims": DIMS, "words": out}, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {path.name}: {len(out)} words x {DIMS} numbers ({path.stat().st_size // 1024} KB)")
 
 

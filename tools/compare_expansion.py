@@ -67,14 +67,14 @@ def run(lib: Library, mode: str, show: bool) -> dict:
 
 
 def main():
-    books = json.loads((ROOT / "data" / "books.json").read_text())
+    books = json.loads((ROOT / "data" / "books.json").read_text(encoding="utf-8"))
     lib = Library(books, cache=ROOT / "data" / "model.json")
     show = "--show" in sys.argv
     modes = ["none", "lexicon"] + (["embed", "both"] if lib.space.ok else [])
     res = {m: run(lib, m, show) for m in modes}
     for m, r in res.items():
         print(f"{m:8s} precision@6 {r['precision']:.3f}   empty {r['empty']}/{len(TESTS)}   {r['ms']} ms per question")
-    (ROOT / "data" / "expansion_results.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "data" / "expansion_results.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

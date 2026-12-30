@@ -47,7 +47,7 @@ FIELDS = ("key,title,author_name,first_publish_year,cover_i,subject,ratings_aver
 
 def get(url: str, cache: Path) -> dict:
     if cache.exists():
-        return json.loads(cache.read_text())
+        return json.loads(cache.read_text(encoding="utf-8"))
     if "--offline" in sys.argv:
         raise FileNotFoundError(cache)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
@@ -56,7 +56,7 @@ def get(url: str, cache: Path) -> dict:
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode("utf-8"))
             cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(json.dumps(data))
+            cache.write_text(json.dumps(data), encoding="utf-8")
             time.sleep(PAUSE)
             return data
         except Exception as e:                      # network hiccup or 429: back off and retry
@@ -187,7 +187,7 @@ def main():
             "ia": (doc.get("ia") or [None])[0],
             "access": doc.get("ebook_access") or "no_ebook",
         })
-    (ROOT / "data" / "books.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    (ROOT / "data" / "books.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"wrote data/books.json: {len(out)} books, {sum(1 for b in out if b['description'])} with descriptions")
 
 
