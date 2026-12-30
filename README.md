@@ -51,7 +51,6 @@ hand-written word list.
 | [EXPLAINED.md](EXPLAINED.md) | The whole project in plain words |
 | [BACKEND.md](BACKEND.md) | Every algorithm, why it was chosen, and the alternatives |
 | [WORKSHEET.md](WORKSHEET.md) | Test questions with real answers, and what we changed because of them |
-| [TEACHER-QA.md](TEACHER-QA.md) | Short answers to common questions about the back end |
 | [PLAN.md](PLAN.md) | The problems the app solves and the design |
 
 ## Honest limits

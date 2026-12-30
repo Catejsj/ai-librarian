@@ -2,7 +2,7 @@
 
 This is the short, plain-words version. It says **what we built, why, and how each part works**,
 so anyone on the team can explain it out loud. The full technical version is [BACKEND.md](BACKEND.md),
-and the teacher's questions are answered in [WORKSHEET.md](WORKSHEET.md). Practice answers for back-end questions: [TEACHER-QA.md](TEACHER-QA.md).
+and the teacher's questions are answered in [WORKSHEET.md](WORKSHEET.md).
 
 ---
 
